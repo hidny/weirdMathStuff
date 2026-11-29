@@ -84,6 +84,7 @@ public class FigureOutAlgebra1 {
 			combo[i] = true;
 		}
 		
+		int debug = 0;
 		while(combo != null) {
 			
 			ArrayList<FlatBoxDimAndDisplacement> comboToTry = new ArrayList<FlatBoxDimAndDisplacement>();
@@ -100,9 +101,12 @@ public class FigureOutAlgebra1 {
 			
 			//TODO:
 			//Don't break
-			break;
+			//break;
 			
+			debug++;
 		}
+		
+		System.out.println("Debug: number of combinations: " + debug);
 		
 	}
 	
