@@ -1,6 +1,7 @@
 package poc_billiards.stop_algebra_time.obj;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 import UtilityFunctions.UtilityFunctions;
 import poc_billiards.stop_algebra_time.chineseRemainderTheorem.CRTTuple;
@@ -13,26 +14,23 @@ public class FlatBoxDimAndDisplacement {
 		
 		System.out.println(getDistFrombottomLeftToTopLeftSlow(3, 2));
 		
-		
-
 		System.out.println(getDistFrombottomLeftToTopLeftSlow(5, 6));
-		
-		
 		
 	}
 	
 	//TODO: make these private later 
 	//Location of edge of strip along the trail from bottom left.
 	
-	public long LocationOfEdgeOfStrip;
+	private int LocationOfEdgeOfStrip;
 
-	public long dimH;
+	private int dimH;
+	private int dimW;
 	
-	public long dimW;
+	private int bottomLeftToTopLeft;
+	private HashSet<Integer> cornerLocationsBottom;
+	private HashSet<Integer> cornerLocationsTop;
 	
-	public long bottomLeftToTopRight;
-	
-	public FlatBoxDimAndDisplacement(long H, long W) {
+	public FlatBoxDimAndDisplacement(int H, int W) {
 		
 		if(UtilityFunctions.getGCD(H, W) > 1 || H % 2 != 1 || W % 2 != 0) {
 			System.out.println("ERROR setting FlatBoxDimAndDisplacement  " + H + " , " + W);
@@ -41,64 +39,84 @@ public class FlatBoxDimAndDisplacement {
 		
 		this.dimH = H;
 		this.dimW = W;
+
+		this.bottomLeftToTopLeft = getDistFrombottomLeftToTopLeftSlow(H, W);
 		
-		this.bottomLeftToTopRight = getDistFrombottomLeftToTopLeftSlow(H, W);
-		
-		System.out.println("bottom left to top left: " + H + " x " + W + ": " + this.bottomLeftToTopRight);
+		System.out.println("bottom left to top left: " + H + " x " + W + ": " + this.bottomLeftToTopLeft);
 		System.out.println();
 		
-		//
 		this.LocationOfEdgeOfStrip = 0;
 		
 		
 	}
-	
 
-	public long getC() {
+	public int getTrailLength() {
+		return this.dimH * this.dimW;
+	}
+
+	public int getLocationOfEdgeOfStrip() {
 		return LocationOfEdgeOfStrip;
 	}
 
 
-	public void setC(int c) {
+	public void setLocationOfEdgeOfStrip(int c) {
 		this.LocationOfEdgeOfStrip = c;
-	}
-	
-	// Let Finv = input top index from top left
-	 // output bottom index on same part of strip
-	public long getF(int input) {
-		return input - bottomLeftToTopRight;
-	}
-
-	// Let Finv = input bottom index from bottom left
-	 // output top index on same part of strip
-	public long getFinv(int input) {
-		return input + bottomLeftToTopRight;
+		setCornerLocations();
 	}
 	
 
+	private int getBottomLeftCornerIndex() {
+		return  mod(this.getTrailLength() - this.LocationOfEdgeOfStrip, this.getTrailLength());
+	}
+	
 
-	public long getTrailLength() {
-		return (this.dimH * this.dimW);
+	//    Go from input: x along the strip starting from top left
+	//    to output: y along to strip starting from bottom left
+	private int getTopLeftCornerIndex() {
+		return mod(getBottomLeftCornerIndex() + this.bottomLeftToTopLeft, this.getTrailLength());
 	}
 
+	
+	public void setCornerLocations() {
+		
+		cornerLocationsBottom = new HashSet<Integer>();
+		cornerLocationsTop = new HashSet<Integer>();
+		
+		//bottom left corner:
+		int bottomLeftCorner = getBottomLeftCornerIndex();
+		cornerLocationsBottom.add(bottomLeftCorner);
+		
+		//top right corner:
+		cornerLocationsBottom.add(mod(this.getTrailLength()/2 + bottomLeftCorner, this.getTrailLength()));
 
+		//top left corner:
+		int topLeftCorner =  getTopLeftCornerIndex();
+		cornerLocationsTop.add(mod(topLeftCorner, this.getTrailLength()));
+		
+		//bottom right corner:
+		cornerLocationsTop.add(mod(this.getTrailLength()/2 + topLeftCorner, this.getTrailLength()));
 
+	}
+
+	
+
+	//PRE: gcd(W, H) = 1
+	// Set in stone for now:
 	// x displacement: 2
 	// y displacement: 1
 	// 2x = 0 (mod 2W)	
 	// => x = 0 mod W (w is even)
 	// x = H-1 mod 2H
 	
-	
-	//PRE: gcd(W, H) = 1
-	public static long getDistFrombottomLeftToTopLeftSlow(long H, long W) {
+	public static int getDistFrombottomLeftToTopLeftSlow(int H, int W) {
 		
 		if(UtilityFunctions.getGCD(W, H) != 1) {
 			System.out.println("ERROR: gcd for getXFrombottomLeftToTopLeftSlow should be 1!");
 			
 		}
 		
-		//TODO: solve Chinese Remainder Theorem! (you already have the relevant code!)
+		//DONE: solve Chinese Remainder Theorem! (you already have the relevant code!)
+		// See: getXFrombottomLeftToTopLeftFast
 		
 		boolean testArray[][] = new boolean[(int)(2 * H)][(int)(2 * W)];
 		
@@ -107,13 +125,13 @@ public class FlatBoxDimAndDisplacement {
 			System.exit(1);
 		}
 		
-		long ret1 = 0;
-		long xCoord = 0;
-		long yCoord = 0;
+		int ret1 = 0;
+		int xCoord = 0;
+		int yCoord = 0;
 		
 		while(true) {
 			
-			testArray[(int)yCoord][(int)xCoord] = true;
+			testArray[yCoord][xCoord] = true;
 			//System.out.println(xCoord + ", " + yCoord);
 			if(xCoord == 0 && yCoord == H - 1) {
 				break;
@@ -127,6 +145,7 @@ public class FlatBoxDimAndDisplacement {
 		}
 		
 		int tmp = 0;
+		//Sanity printing:
 		/*for(int i=testArray.length - 1; i >= 0; i--) {
 			for(int j=0; j<testArray[0].length; j++) {
 				if(testArray[i][j]) {
@@ -142,7 +161,7 @@ public class FlatBoxDimAndDisplacement {
 		System.out.println();
 		*/
 		
-		long ret2 = getXFrombottomLeftToTopLeftFast(H, W);
+		int ret2 = getXFrombottomLeftToTopLeftFast(H, W);
 		
 		System.out.println("Ret1: " + ret1 + "  vs  ret2: " + ret2);
 		
@@ -157,7 +176,7 @@ public class FlatBoxDimAndDisplacement {
 	
 	//PRE: 1) gcd(W, H) = 1 (make it have a gcd > 1 later)
 	//     2) W is even and H is odd.
-	public static long getXFrombottomLeftToTopLeftFast(long H, long W) {
+	public static int getXFrombottomLeftToTopLeftFast(int H, int W) {
 		
 
 		if(UtilityFunctions.getGCD(W, H) != 1) {
@@ -176,14 +195,287 @@ public class FlatBoxDimAndDisplacement {
 		
 		listEq.add( new CRTTuple(0, W) );
 		
-		//By pen and paper, x = H-1 (mod 2H), but it's evenness is already covered by "x = 0 (mod W)",
+		//By pen and paper, x = H-1 (mod 2H), but its evenness is already covered by "x = 0 (mod W)",
 		// so set it to "x = H-1 (mod H)" (Chinese Remainder theorem requires coprime mods)
 		listEq.add( new CRTTuple((H-1), H) );
 		
-		return ChineseRemainderTheoremSolverBigInt.solve(listEq)[0].longValue();
+		return ChineseRemainderTheoremSolverBigInt.solve(listEq)[0].intValue();
+	}
+	
+
+	public static void findSolution(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes) {
+		
+		findSolutionWhileBuildingCvalues(listOfBoxes, 0);
+	}
+	
+	private static void findSolutionWhileBuildingCvalues(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, int index) {
+		
+		FlatBoxDimAndDisplacement cur = listOfBoxes.get(index);
+		
+		if(index == 0) {
+			//c0 = 0 (I believe that c0 could be anything. and the rest of the c values could adjust to it)
+			cur.setLocationOfEdgeOfStrip(0);
+			
+		} else if(index < listOfBoxes.size()) {
+
+			int trailLength = cur.getTrailLength();
+			
+			for(int i=0; i<trailLength; i++) {
+				cur.setLocationOfEdgeOfStrip(i);
+			
+				ArrayList <FlatBoxDimAndDisplacement> listOfBoxesSubset = new ArrayList <FlatBoxDimAndDisplacement>();
+				
+				for(int j=0; j<=index; j++) {
+					listOfBoxesSubset.add(listOfBoxes.get(j));
+				}
+				
+				//Check for interim solution here before continuing:
+				if(isSolutionWithCValues(listOfBoxesSubset, false)) {
+					
+					findSolutionWhileBuildingCvalues(listOfBoxes, index + 1);
+				}
+			}
+			
+		} else {
+
+			if(isSolutionWithCValues(listOfBoxes, true)) {
+				System.out.println("Found solution!");
+				
+				
+			}
+			
+		}
+		
+	}
+	
+	//TODO: return an object containing all the notch and tab info in the future...
+	
+	private static boolean isSolutionWithCValues(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, boolean verbose) {
+
+		HashSet <Integer> topNotches = new HashSet <Integer>();
+		HashSet <Integer> topTabs = new HashSet <Integer>();
+		HashSet <Integer> bottomNotches = new HashSet <Integer>();
+		HashSet <Integer> bottomTabs = new HashSet <Integer>();
+		
+		setNotchesOnCorners(listOfBoxes, topNotches, bottomNotches);
+		
+		
+		int curCountNotches = countNotches(topNotches, bottomNotches);
+		int prevCountNotches = curCountNotches;
+		do {
+			prevCountNotches = curCountNotches;
+			
+			addTabsBasedOnNotches(listOfBoxes, topNotches, topTabs, bottomNotches, bottomTabs);
+			
+			addNotchesBasedOnTabs(listOfBoxes, topNotches, topTabs, bottomNotches, bottomTabs);
+			
+			
+			if(hasNotchAndTabSamePlace(topNotches, topTabs, bottomNotches, bottomTabs)) {
+				return false;
+			}
+			
+			curCountNotches = countNotches(topNotches, bottomNotches);
+			
+		} while(prevCountNotches < curCountNotches);
+		
+		
+		if(verbose) {
+			System.out.println("Top Notches:");
+			printNotchOrTabList(topNotches, true);
+			System.out.println("Top Tabs:");
+			printNotchOrTabList(topTabs, true);
+			
+			System.out.println("Bottom Notches:");
+			printNotchOrTabList(bottomNotches, false);
+			System.out.println("Bottom tabs:");
+			printNotchOrTabList(bottomTabs, false);
+		}
+		
+		return true;
+	}
+
+	public static void printNotchOrTabList(HashSet <Integer> notchOrTab, boolean isTop) {
+		Object array[] = notchOrTab.toArray();
+		String ret = "";
+		for(int i=0; i<array.length; i++) {
+			if(i < array.length - 1) {
+				ret += array[i] + ", ";
+			} else {
+				ret += array[i] + ".";
+			}
+		}
+		System.out.println(ret);
+		System.out.println("Alt:");
+		ret = "";
+		for(int i=0; i<array.length; i++) {
+			int numToUse = -1;
+			
+			if(isTop) {
+				//Top of strip has to have +12 add because if you want them to align vertically with bottom,
+				// it needs 12 units to catch up diagonally.
+				numToUse = 5 * Integer.parseInt((String)array[i]) + 12;
+			} else {
+				numToUse = 5 * Integer.parseInt((String)array[i]);
+			}
+			
+			if(i < array.length - 1) {
+				ret += numToUse + ", ";
+			} else {
+				ret += numToUse + ".";
+			}
+		}
+		System.out.println(ret);
+		System.out.println();
+	}
+	
+	// Maybe do a hashSet
+
+	public static void setNotchesOnCorners(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, HashSet <Integer> bottomNotches, HashSet <Integer> topNotches) {
+		
+		for(int i=0; i<listOfBoxes.size(); i++) {
+			
+			FlatBoxDimAndDisplacement cur = listOfBoxes.get(i);
+			
+			Object array[] = cur.cornerLocationsBottom.toArray();
+			
+			for(int j=0; j<array.length; j++) {
+				bottomNotches.add((Integer)array[j]);
+			}
+			
+
+			array = cur.cornerLocationsTop.toArray();
+			
+			for(int j=0; j<array.length; j++) {
+				topNotches.add((Integer)array[j]);
+			}
+		}
+		
+		
+	}
+	
+	public static void addNotchesBasedOnTabs(
+			ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, 
+			HashSet <Integer> topNotches,
+			HashSet <Integer> topTabs,
+			HashSet <Integer> bottomNotches,
+			HashSet <Integer> bottomTabs
+		) {
+		
+		Object array[] = topTabs.toArray();
+		for(int i=0; i<array.length; i++) {
+			
+			int cur = (Integer)array[i];
+			for(int j=0; j<listOfBoxes.size(); j++) {
+				int matchingOnStrip = mod(
+						cur - listOfBoxes.get(j).getTopLeftCornerIndex() + listOfBoxes.get(j).getTrailLength()/2,
+						listOfBoxes.get(j).getTrailLength());
+				
+				topNotches.add(matchingOnStrip);
+			}
+		}
+		
+		
+		array = bottomTabs.toArray();
+		for(int i=0; i<array.length; i++) {
+			int cur = (Integer)array[i];
+			for(int j=0; j<listOfBoxes.size(); j++) {
+				int matchingOnStrip = mod(
+						cur - listOfBoxes.get(j).getBottomLeftCornerIndex() + listOfBoxes.get(j).getTrailLength()/2,
+						listOfBoxes.get(j).getTrailLength());
+				
+				bottomNotches.add(matchingOnStrip);
+			}
+		}
+		//Top strip
+				
 	}
 	
 	
-	// x = 5 mod 15
-	// x = 7 mod 35
+	public static void addTabsBasedOnNotches(
+			ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, 
+			HashSet <Integer> topNotches,
+			HashSet <Integer> topTabs,
+			HashSet <Integer> bottomNotches,
+			HashSet <Integer> bottomTabs
+		) {
+		
+		Object array[] = topNotches.toArray();
+		for(int i=0; i<array.length; i++) {
+			
+			
+			int cur = (Integer)array[i];
+			for(int j=0; j<listOfBoxes.size(); j++) {
+				int matchingOnStrip = mod(cur - listOfBoxes.get(j).getTopLeftCornerIndex() + listOfBoxes.get(j).getTrailLength()/2, listOfBoxes.get(j).getTrailLength());
+				
+				if(mod(cur - listOfBoxes.get(j).getTopLeftCornerIndex(), listOfBoxes.get(j).getTrailLength()/2) == 0 ) {
+					//Skip the top left and bottom right corners!
+				} else {
+					topTabs.add(matchingOnStrip);
+				}
+			}
+		}
+		
+		array = bottomNotches.toArray();
+		for(int i=0; i<array.length; i++) {
+			
+			int cur = (Integer)array[i];
+			for(int j=0; j<listOfBoxes.size(); j++) {
+				int matchingOnStrip = mod(
+						cur - listOfBoxes.get(j).getBottomLeftCornerIndex() + listOfBoxes.get(j).getTrailLength()/2,
+						listOfBoxes.get(j).getTrailLength());
+				
+				if(mod(cur - listOfBoxes.get(j).getBottomLeftCornerIndex(), listOfBoxes.get(j).getTrailLength()/2) == 0 ) {
+					
+					//Skip the bottom left and top right corners!
+				} else {
+					bottomTabs.add(matchingOnStrip);
+				}
+			}
+		}
+		
+	}
+	
+	public static boolean hasNotchAndTabSamePlace(
+			HashSet <Integer> topNotches,
+			HashSet <Integer> topTabs,
+			HashSet <Integer> bottomNotches,
+			HashSet <Integer> bottomTabs
+		) {
+	
+		//Top of strip
+		Object array[] = topNotches.toArray();
+		for(int i=0; i<array.length; i++) {
+			if(topTabs.contains(array[i])) {
+				return true;
+			}
+		}
+		
+
+		//Bottom of strip
+		array = bottomNotches.toArray();
+		for(int i=0; i<array.length; i++) {
+			if(bottomTabs.contains(array[i])) {
+				return true;
+			}
+		}
+		
+		return false;
+	}
+	
+	//if count stabilizes, we're good!
+	public static int countNotches(HashSet <Integer> bottomNotches, HashSet <Integer> topNotches) {
+		
+		return bottomNotches.size() + topNotches.size();
+	}
+	
+	public static int mod(int number, int mod) {
+		
+		int ret = number % mod;
+		
+		if(ret < 0) {
+			return ret + mod;
+		} else {
+			return ret;
+		}
+	}
 }

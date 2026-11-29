@@ -13,11 +13,14 @@ public class FigureOutAlgebra1 {
 	
 		System.out.println("Start");
 		
-		for(int area=2; area<900; area++) {
+		// The area 30 flat rectangle will translate into the area 540 (30 * 3^2 * 2) solution provided by Silverstein bros.
+		for(int area=2; area<=30; area++) {
 		
 			findSolutions(area);
 			
 		}
+		
+		//TODO: try to solve it!... There's probably 1000 bugs!
 		
 		
 		
@@ -49,7 +52,9 @@ public class FigureOutAlgebra1 {
 				
 				System.out.println(validEvenDims.get(j) + " x " + (area / validEvenDims.get(j)));
 				
-				FlatBoxDimAndDisplacement trial = new FlatBoxDimAndDisplacement(area / validEvenDims.get(j), validEvenDims.get(j)  );
+				FlatBoxDimAndDisplacement trial = new FlatBoxDimAndDisplacement(
+						(int)(area / validEvenDims.get(j)), 
+						(int)(validEvenDims.get(j).intValue())  );
 			}
 			
 			System.out.println();
