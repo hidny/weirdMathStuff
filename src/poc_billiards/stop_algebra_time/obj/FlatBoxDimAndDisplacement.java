@@ -237,7 +237,7 @@ public class FlatBoxDimAndDisplacement {
 				
 				//Check for interim solution here before continuing:
 				//TODO: verbose false
-				if(isSolutionWithCValues(listOfBoxesSubset, true)) {
+				if(isSolutionWithCValues(listOfBoxesSubset, false)) {
 					
 					findSolutionWhileBuildingCvalues(listOfBoxes, index + 1);
 				}
@@ -246,7 +246,7 @@ public class FlatBoxDimAndDisplacement {
 		} else {
 
 			if(isSolutionWithCValues(listOfBoxes, true)) {
-				System.out.println("Found solution!");
+				System.out.println("Done Found solution!");
 				
 				
 			}
@@ -298,7 +298,6 @@ public class FlatBoxDimAndDisplacement {
 			System.out.println("Bottom tabs:");
 			printNotchOrTabList(bottomTabs, false);
 		}
-		System.exit(1);
 		
 		return true;
 	}
@@ -322,15 +321,15 @@ public class FlatBoxDimAndDisplacement {
 			if(isTop) {
 				//Top of strip has to have +12 add because if you want them to align vertically with bottom,
 				// it needs 12 units to catch up diagonally.
-				numToUse = 5 * Integer.parseInt((String)array[i]) + 12;
+				numToUse = 5 * Integer.parseInt((String)array[i].toString()) + 12;
 			} else {
-				numToUse = 5 * Integer.parseInt((String)array[i]);
+				numToUse = 5 * Integer.parseInt((String)array[i].toString());
 			}
 			
 			if(i < array.length - 1) {
 				ret += numToUse + ", ";
 			} else {
-				ret += numToUse + ".";
+				ret += numToUse;
 			}
 		}
 		System.out.println(ret);
@@ -376,7 +375,8 @@ public class FlatBoxDimAndDisplacement {
 			int cur = (Integer)array[i];
 			for(int j=0; j<listOfBoxes.size(); j++) {
 				int matchingOnStrip = mod(
-						cur - listOfBoxes.get(j).getTopLeftCornerIndex() + listOfBoxes.get(j).getTrailLength()/2,
+						//TODO: make helper function for this (1)
+						-(cur - listOfBoxes.get(j).getTopLeftCornerIndex()),
 						listOfBoxes.get(j).getTrailLength());
 				
 				topNotches.add(matchingOnStrip);
@@ -389,7 +389,8 @@ public class FlatBoxDimAndDisplacement {
 			int cur = (Integer)array[i];
 			for(int j=0; j<listOfBoxes.size(); j++) {
 				int matchingOnStrip = mod(
-						cur - listOfBoxes.get(j).getBottomLeftCornerIndex() + listOfBoxes.get(j).getTrailLength()/2,
+						//TODO: make helper function for this (2)
+						-(cur - listOfBoxes.get(j).getBottomLeftCornerIndex()),
 						listOfBoxes.get(j).getTrailLength());
 				
 				bottomNotches.add(matchingOnStrip);
@@ -414,8 +415,13 @@ public class FlatBoxDimAndDisplacement {
 			
 			int cur = (Integer)array[i];
 			for(int j=0; j<listOfBoxes.size(); j++) {
-				int matchingOnStrip = mod(cur - listOfBoxes.get(j).getTopLeftCornerIndex() + listOfBoxes.get(j).getTrailLength()/2, listOfBoxes.get(j).getTrailLength());
-				
+
+				//TODO: make helper function for this (3)
+				int matchingOnStrip = mod(
+						-(cur - listOfBoxes.get(j).getTopLeftCornerIndex()),
+						listOfBoxes.get(j).getTrailLength());
+
+				//TODO: make helper function for this check (1)
 				if(mod(cur - listOfBoxes.get(j).getTopLeftCornerIndex(), listOfBoxes.get(j).getTrailLength()/2) == 0 ) {
 					//Skip the top left and bottom right corners!
 				} else {
@@ -429,10 +435,13 @@ public class FlatBoxDimAndDisplacement {
 			
 			int cur = (Integer)array[i];
 			for(int j=0; j<listOfBoxes.size(); j++) {
+				//TODO: make helper function for this (4)
 				int matchingOnStrip = mod(
-						cur - listOfBoxes.get(j).getBottomLeftCornerIndex() + listOfBoxes.get(j).getTrailLength()/2,
+						-(cur - listOfBoxes.get(j).getBottomLeftCornerIndex()),
 						listOfBoxes.get(j).getTrailLength());
 				
+
+				//TODO: make helper function for this check (2)
 				if(mod(cur - listOfBoxes.get(j).getBottomLeftCornerIndex(), listOfBoxes.get(j).getTrailLength()/2) == 0 ) {
 					
 					//Skip the bottom left and top right corners!
