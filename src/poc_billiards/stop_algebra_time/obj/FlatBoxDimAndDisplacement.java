@@ -210,11 +210,16 @@ public class FlatBoxDimAndDisplacement {
 	
 	private static void findSolutionWhileBuildingCvalues(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, int index) {
 		
-		FlatBoxDimAndDisplacement cur = listOfBoxes.get(index);
+		FlatBoxDimAndDisplacement cur =  null;
+		if(index < listOfBoxes.size()) {
+			cur = listOfBoxes.get(index);
+		}
 		
 		if(index == 0) {
 			//c0 = 0 (I believe that c0 could be anything. and the rest of the c values could adjust to it)
 			cur.setLocationOfEdgeOfStrip(0);
+			
+			findSolutionWhileBuildingCvalues(listOfBoxes, index + 1);
 			
 		} else if(index < listOfBoxes.size()) {
 
@@ -222,6 +227,7 @@ public class FlatBoxDimAndDisplacement {
 			
 			for(int i=0; i<trailLength; i++) {
 				cur.setLocationOfEdgeOfStrip(i);
+				System.out.println("i = " + i);
 			
 				ArrayList <FlatBoxDimAndDisplacement> listOfBoxesSubset = new ArrayList <FlatBoxDimAndDisplacement>();
 				
@@ -230,7 +236,8 @@ public class FlatBoxDimAndDisplacement {
 				}
 				
 				//Check for interim solution here before continuing:
-				if(isSolutionWithCValues(listOfBoxesSubset, false)) {
+				//TODO: verbose false
+				if(isSolutionWithCValues(listOfBoxesSubset, true)) {
 					
 					findSolutionWhileBuildingCvalues(listOfBoxes, index + 1);
 				}
@@ -258,7 +265,8 @@ public class FlatBoxDimAndDisplacement {
 		HashSet <Integer> bottomTabs = new HashSet <Integer>();
 		
 		setNotchesOnCorners(listOfBoxes, topNotches, bottomNotches);
-		
+
+		System.out.println("Try 3: " + listOfBoxes.get(1).LocationOfEdgeOfStrip);
 		
 		int curCountNotches = countNotches(topNotches, bottomNotches);
 		int prevCountNotches = curCountNotches;
@@ -290,6 +298,7 @@ public class FlatBoxDimAndDisplacement {
 			System.out.println("Bottom tabs:");
 			printNotchOrTabList(bottomTabs, false);
 		}
+		System.exit(1);
 		
 		return true;
 	}
@@ -330,7 +339,7 @@ public class FlatBoxDimAndDisplacement {
 	
 	// Maybe do a hashSet
 
-	public static void setNotchesOnCorners(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, HashSet <Integer> bottomNotches, HashSet <Integer> topNotches) {
+	public static void setNotchesOnCorners(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, HashSet <Integer> topNotches, HashSet <Integer> bottomNotches) {
 		
 		for(int i=0; i<listOfBoxes.size(); i++) {
 			
@@ -463,9 +472,9 @@ public class FlatBoxDimAndDisplacement {
 	}
 	
 	//if count stabilizes, we're good!
-	public static int countNotches(HashSet <Integer> bottomNotches, HashSet <Integer> topNotches) {
+	public static int countNotches(HashSet <Integer> topNotches, HashSet <Integer> bottomNotches) {
 		
-		return bottomNotches.size() + topNotches.size();
+		return topNotches.size() + bottomNotches.size();
 	}
 	
 	public static int mod(int number, int mod) {

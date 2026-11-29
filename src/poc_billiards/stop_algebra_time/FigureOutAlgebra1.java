@@ -6,7 +6,7 @@ import poc_billiards.stop_algebra_time.obj.FlatBoxDimAndDisplacement;
 
 public class FigureOutAlgebra1 {
 
-	public static final int NUM_BOX_TARGET = 4;
+	public static final int NUM_BOX_TARGET = 2;
 	
 	public static void main(String args[]) {
 		
@@ -14,8 +14,8 @@ public class FigureOutAlgebra1 {
 		System.out.println("Start");
 		
 		// The area 30 flat rectangle will translate into the area 540 (30 * 3^2 * 2) solution provided by Silverstein bros.
-		for(int area=2; area<=30; area++) {
-		
+		//for(int area=2; area<=30; area++) {
+		for(int area=30; area<=30; area++) {
 			findSolutions(area);
 			
 		}
@@ -47,20 +47,7 @@ public class FigureOutAlgebra1 {
 		
 		if(validEvenDims.size() >= NUM_BOX_TARGET) {
 			
-			System.out.println("Try N = " + area);
-			for(int j=0; j<validEvenDims.size(); j++) {
-				
-				System.out.println(validEvenDims.get(j) + " x " + (area / validEvenDims.get(j)));
-				
-				FlatBoxDimAndDisplacement trial = new FlatBoxDimAndDisplacement(
-						(int)(area / validEvenDims.get(j)), 
-						(int)(validEvenDims.get(j).intValue())  );
-			}
-			
-			System.out.println();
-			System.out.println();
-			
-			findSolutions(area, validEvenDims);
+			findSolutionsGivenDims(area, validEvenDims);
 			//TODO: start search here!
 		}
 		
@@ -68,8 +55,54 @@ public class FigureOutAlgebra1 {
 	
 	
 	
-	public static void findSolutions(int area, ArrayList<Long> validEvenDims) {
+	public static void findSolutionsGivenDims(int area, ArrayList<Long> validEvenDims) {
 		
+		System.out.println("TODO: michael");
+		
+		if(validEvenDims.size() < NUM_BOX_TARGET) {
+			return;
+		}
+		
+		ArrayList<FlatBoxDimAndDisplacement> listValid = new ArrayList<FlatBoxDimAndDisplacement>();
+		
+		for(int j=0; j<validEvenDims.size(); j++) {
+			
+			System.out.println(validEvenDims.get(j) + " x " + (area / validEvenDims.get(j)));
+			
+			listValid.add( new FlatBoxDimAndDisplacement(
+					(int)(area / validEvenDims.get(j)), 
+					(int)(validEvenDims.get(j).intValue())  )
+				);
+		}
+		
+		System.out.println();
+		System.out.println();
+		
+		
+		boolean combo[] = new boolean[validEvenDims.size()];
+		for(int i=0; i<NUM_BOX_TARGET; i++) {
+			combo[i] = true;
+		}
+		
+		while(combo != null) {
+			
+			ArrayList<FlatBoxDimAndDisplacement> comboToTry = new ArrayList<FlatBoxDimAndDisplacement>();
+
+			for(int i=0; i<combo.length; i++) {
+				if(combo[i]) {
+					comboToTry.add(listValid.get(i));
+				}
+			}
+			
+			FlatBoxDimAndDisplacement.findSolution(comboToTry);
+			
+			combo = UtilityFunctions.UtilityFunctions.getNextCombination(combo);
+			
+			//TODO:
+			//Don't break
+			break;
+			
+		}
 		
 	}
 	
