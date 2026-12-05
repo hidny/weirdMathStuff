@@ -54,6 +54,10 @@ public class FlatBoxDimAndDisplacement {
 		return this.dimH + " x " + this.dimW + " where C = " + this.LocationOfEdgeOfStrip + " and (bottom left to top left = " + this.bottomLeftToTopLeft + ")";
 	}
 
+	public int getStripLength() {
+		return getTrailLength();
+	}
+	
 	public int getTrailLength() {
 		return this.dimH * this.dimW;
 	}
@@ -70,14 +74,14 @@ public class FlatBoxDimAndDisplacement {
 	
 
 	private int getBottomLeftCornerIndex() {
-		return  mod(this.getTrailLength() - this.LocationOfEdgeOfStrip, this.getTrailLength());
+		return  mod(this.getStripLength() - this.LocationOfEdgeOfStrip, this.getStripLength());
 	}
 	
 
 	//    Go from input: x along the strip starting from top left
 	//    to output: y along to strip starting from bottom left
 	private int getTopLeftCornerIndex() {
-		return mod(getBottomLeftCornerIndex() + this.bottomLeftToTopLeft, this.getTrailLength());
+		return mod(getBottomLeftCornerIndex() + this.bottomLeftToTopLeft, this.getStripLength());
 	}
 
 	
@@ -91,14 +95,14 @@ public class FlatBoxDimAndDisplacement {
 		cornerLocationsBottom.add(bottomLeftCorner);
 		
 		//top right corner:
-		cornerLocationsBottom.add(mod(this.getTrailLength()/2 + bottomLeftCorner, this.getTrailLength()));
+		cornerLocationsBottom.add(mod(this.getStripLength()/2 + bottomLeftCorner, this.getStripLength()));
 
 		//top left corner:
 		int topLeftCorner =  getTopLeftCornerIndex();
-		cornerLocationsTop.add(mod(topLeftCorner, this.getTrailLength()));
+		cornerLocationsTop.add(mod(topLeftCorner, this.getStripLength()));
 		
 		//bottom right corner:
-		cornerLocationsTop.add(mod(this.getTrailLength()/2 + topLeftCorner, this.getTrailLength()));
+		cornerLocationsTop.add(mod(this.getStripLength()/2 + topLeftCorner, this.getStripLength()));
 
 	}
 
@@ -234,7 +238,7 @@ public class FlatBoxDimAndDisplacement {
 		//END TODO this code should be there
 		
 		if(index <listOfBoxes.size()) {
-			int trailLength = cur.getTrailLength();
+			int trailLength = cur.getStripLength();
 			
 			for(int i=0; i<trailLength; i++) {
 				cur.setLocationOfEdgeOfStrip(i);
@@ -315,7 +319,7 @@ public class FlatBoxDimAndDisplacement {
 			printNotchOrTabList(bottomTabs, false);
 			
 			System.out.println();
-			System.out.println("Trail length: " + listOfBoxes.get(0).getTrailLength());
+			System.out.println("Trail length: " + listOfBoxes.get(0).getStripLength());
 		}
 		
 		return true;
@@ -340,9 +344,9 @@ public class FlatBoxDimAndDisplacement {
 			if(isTop) {
 				//Top of strip has to have +12 add because if you want them to align vertically with bottom,
 				// it needs 12 units to catch up diagonally.
-				numToUse = 5 * Integer.parseInt((String)array[i].toString()) + 12;
+				numToUse = 15 * Integer.parseInt((String)array[i].toString()) + 12;
 			} else {
-				numToUse = 5 * Integer.parseInt((String)array[i].toString());
+				numToUse = 15 * Integer.parseInt((String)array[i].toString());
 			}
 			
 			if(i < array.length - 1) {
@@ -386,7 +390,7 @@ public class FlatBoxDimAndDisplacement {
 		
 		int topLeftIndex = box.getTopLeftCornerIndex();
 		
-		return mod(0 - (startIndex - topLeftIndex) , box.getTrailLength());
+		return mod(0 - (startIndex - topLeftIndex) , box.getStripLength());
 		
 	}
 	
@@ -395,7 +399,7 @@ public class FlatBoxDimAndDisplacement {
 		
 		int bottomLeftIndex = box.getBottomLeftCornerIndex();
 		
-		return mod(0 - (startIndex - bottomLeftIndex) , box.getTrailLength());
+		return mod(0 - (startIndex - bottomLeftIndex) , box.getStripLength());
 		
 	}
 	
@@ -451,7 +455,7 @@ public class FlatBoxDimAndDisplacement {
 				int matchingOnStrip = getIndexNeighbourTopLeftTrail(listOfBoxes.get(j), cur);
 
 				//TODO: make helper function for this check (1)
-				if(mod(cur - listOfBoxes.get(j).getTopLeftCornerIndex(), listOfBoxes.get(j).getTrailLength()/2) == 0 ) {
+				if(mod(cur - listOfBoxes.get(j).getTopLeftCornerIndex(), listOfBoxes.get(j).getStripLength()/2) == 0 ) {
 					//Skip the top left and bottom right corners!
 				} else {
 					topTabs.add(matchingOnStrip);
@@ -468,7 +472,7 @@ public class FlatBoxDimAndDisplacement {
 				int matchingOnStrip = getIndexNeighbourBottomLeftTrail(listOfBoxes.get(j), cur);
 				
 				//TODO: make helper function for this check (2)
-				if(mod(cur - listOfBoxes.get(j).getBottomLeftCornerIndex(), listOfBoxes.get(j).getTrailLength()/2) == 0 ) {
+				if(mod(cur - listOfBoxes.get(j).getBottomLeftCornerIndex(), listOfBoxes.get(j).getStripLength()/2) == 0 ) {
 					
 					//Skip the bottom left and top right corners!
 				} else {
