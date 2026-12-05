@@ -6,7 +6,7 @@ import poc_billiards.stop_algebra_time.obj.FlatBoxDimAndDisplacement;
 
 public class FigureOutAlgebra1 {
 
-	public static final int NUM_BOX_TARGET = 2;
+	public static final int NUM_BOX_TARGET = 4;
 	
 	public static void main(String args[]) {
 		
@@ -19,8 +19,6 @@ public class FigureOutAlgebra1 {
 			findSolutions(area);
 			
 		}
-		
-		//TODO: try to solve it!... There's probably 1000 bugs!
 		
 		
 		
@@ -48,7 +46,6 @@ public class FigureOutAlgebra1 {
 		if(validEvenDims.size() >= NUM_BOX_TARGET) {
 			
 			findSolutionsGivenDims(area, validEvenDims);
-			//TODO: start search here!
 		}
 		
 	}
@@ -98,10 +95,6 @@ public class FigureOutAlgebra1 {
 			FlatBoxDimAndDisplacement.findSolution(comboToTry);
 			
 			combo = UtilityFunctions.UtilityFunctions.getNextCombination(combo);
-			
-			//TODO:
-			//Don't break
-			//break;
 			
 			debug++;
 		}

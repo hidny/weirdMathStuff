@@ -49,6 +49,10 @@ public class FlatBoxDimAndDisplacement {
 		
 		
 	}
+	
+	public String getDesc() {
+		return this.dimH + " x " + this.dimW + " where C = " + this.LocationOfEdgeOfStrip + " and (bottom left to top left = " + this.bottomLeftToTopLeft + ")";
+	}
 
 	public int getTrailLength() {
 		return this.dimH * this.dimW;
@@ -215,19 +219,26 @@ public class FlatBoxDimAndDisplacement {
 			cur = listOfBoxes.get(index);
 		}
 		
-		if(index == 0) {
+		//TODO: this code should be there, and it shouldn't matter,
+		// but it does!
+		
+		/*if(index == 0) {
 			//c0 = 0 (I believe that c0 could be anything. and the rest of the c values could adjust to it)
+			// TODO 
 			cur.setLocationOfEdgeOfStrip(0);
 			
 			findSolutionWhileBuildingCvalues(listOfBoxes, index + 1);
 			
 		} else if(index < listOfBoxes.size()) {
-
+		 */
+		//END TODO this code should be there
+		
+		if(index <listOfBoxes.size()) {
 			int trailLength = cur.getTrailLength();
 			
 			for(int i=0; i<trailLength; i++) {
 				cur.setLocationOfEdgeOfStrip(i);
-				System.out.println("i = " + i);
+				//System.out.println("i = " + i);
 			
 				ArrayList <FlatBoxDimAndDisplacement> listOfBoxesSubset = new ArrayList <FlatBoxDimAndDisplacement>();
 				
@@ -236,7 +247,6 @@ public class FlatBoxDimAndDisplacement {
 				}
 				
 				//Check for interim solution here before continuing:
-				//TODO: verbose false
 				if(isSolutionWithCValues(listOfBoxesSubset, false)) {
 					
 					findSolutionWhileBuildingCvalues(listOfBoxes, index + 1);
@@ -246,8 +256,8 @@ public class FlatBoxDimAndDisplacement {
 		} else {
 
 			if(isSolutionWithCValues(listOfBoxes, true)) {
-				System.out.println("Done Found solution!");
-				
+				System.out.println("Done Found solution for list size of " + listOfBoxes.size() + "!");
+				System.out.println("--------------------");
 				
 			}
 			
@@ -266,7 +276,7 @@ public class FlatBoxDimAndDisplacement {
 		
 		setNotchesOnCorners(listOfBoxes, topNotches, bottomNotches);
 
-		System.out.println("Try 3: " + listOfBoxes.get(1).LocationOfEdgeOfStrip);
+		//System.out.println("Try 3: " + listOfBoxes.get(1).LocationOfEdgeOfStrip);
 		
 		int curCountNotches = countNotches(topNotches, bottomNotches);
 		int prevCountNotches = curCountNotches;
@@ -288,6 +298,12 @@ public class FlatBoxDimAndDisplacement {
 		
 		
 		if(verbose) {
+			System.out.println("-------------");
+			System.out.println("Start of solution:");
+			for(int i=0; i<listOfBoxes.size(); i++) {
+				FlatBoxDimAndDisplacement cur = listOfBoxes.get(i);
+				System.out.println(cur.getDesc());
+			}
 			System.out.println("Top Notches:");
 			printNotchOrTabList(topNotches, true);
 			System.out.println("Top Tabs:");
@@ -297,6 +313,9 @@ public class FlatBoxDimAndDisplacement {
 			printNotchOrTabList(bottomNotches, false);
 			System.out.println("Bottom tabs:");
 			printNotchOrTabList(bottomTabs, false);
+			
+			System.out.println();
+			System.out.println("Trail length: " + listOfBoxes.get(0).getTrailLength());
 		}
 		
 		return true;
@@ -336,7 +355,8 @@ public class FlatBoxDimAndDisplacement {
 		System.out.println();
 	}
 	
-	// Maybe do a hashSet
+		
+	//Do a hashSet
 
 	public static void setNotchesOnCorners(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, HashSet <Integer> topNotches, HashSet <Integer> bottomNotches) {
 		
@@ -361,6 +381,24 @@ public class FlatBoxDimAndDisplacement {
 		
 	}
 	
+	
+	public static int getIndexNeighbourTopLeftTrail(FlatBoxDimAndDisplacement box, int startIndex) {
+		
+		int topLeftIndex = box.getTopLeftCornerIndex();
+		
+		return mod(0 - (startIndex - topLeftIndex) , box.getTrailLength());
+		
+	}
+	
+
+	public static int getIndexNeighbourBottomLeftTrail(FlatBoxDimAndDisplacement box, int startIndex) {
+		
+		int bottomLeftIndex = box.getBottomLeftCornerIndex();
+		
+		return mod(0 - (startIndex - bottomLeftIndex) , box.getTrailLength());
+		
+	}
+	
 	public static void addNotchesBasedOnTabs(
 			ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, 
 			HashSet <Integer> topNotches,
@@ -374,10 +412,7 @@ public class FlatBoxDimAndDisplacement {
 			
 			int cur = (Integer)array[i];
 			for(int j=0; j<listOfBoxes.size(); j++) {
-				int matchingOnStrip = mod(
-						//TODO: make helper function for this (1)
-						-(cur - listOfBoxes.get(j).getTopLeftCornerIndex()),
-						listOfBoxes.get(j).getTrailLength());
+				int matchingOnStrip = getIndexNeighbourTopLeftTrail(listOfBoxes.get(j), cur);
 				
 				topNotches.add(matchingOnStrip);
 			}
@@ -388,10 +423,7 @@ public class FlatBoxDimAndDisplacement {
 		for(int i=0; i<array.length; i++) {
 			int cur = (Integer)array[i];
 			for(int j=0; j<listOfBoxes.size(); j++) {
-				int matchingOnStrip = mod(
-						//TODO: make helper function for this (2)
-						-(cur - listOfBoxes.get(j).getBottomLeftCornerIndex()),
-						listOfBoxes.get(j).getTrailLength());
+				int matchingOnStrip = getIndexNeighbourBottomLeftTrail(listOfBoxes.get(j), cur);
 				
 				bottomNotches.add(matchingOnStrip);
 			}
@@ -416,10 +448,7 @@ public class FlatBoxDimAndDisplacement {
 			int cur = (Integer)array[i];
 			for(int j=0; j<listOfBoxes.size(); j++) {
 
-				//TODO: make helper function for this (3)
-				int matchingOnStrip = mod(
-						-(cur - listOfBoxes.get(j).getTopLeftCornerIndex()),
-						listOfBoxes.get(j).getTrailLength());
+				int matchingOnStrip = getIndexNeighbourTopLeftTrail(listOfBoxes.get(j), cur);
 
 				//TODO: make helper function for this check (1)
 				if(mod(cur - listOfBoxes.get(j).getTopLeftCornerIndex(), listOfBoxes.get(j).getTrailLength()/2) == 0 ) {
@@ -435,12 +464,9 @@ public class FlatBoxDimAndDisplacement {
 			
 			int cur = (Integer)array[i];
 			for(int j=0; j<listOfBoxes.size(); j++) {
-				//TODO: make helper function for this (4)
-				int matchingOnStrip = mod(
-						-(cur - listOfBoxes.get(j).getBottomLeftCornerIndex()),
-						listOfBoxes.get(j).getTrailLength());
-				
 
+				int matchingOnStrip = getIndexNeighbourBottomLeftTrail(listOfBoxes.get(j), cur);
+				
 				//TODO: make helper function for this check (2)
 				if(mod(cur - listOfBoxes.get(j).getBottomLeftCornerIndex(), listOfBoxes.get(j).getTrailLength()/2) == 0 ) {
 					
