@@ -2,6 +2,7 @@ package poc_billiards.stop_algebra_time;
 
 import java.util.ArrayList;
 
+import poc_billiards.stop_algebra_time.basic_algo.CheckIfSetOfBoxesHasCircuitSolution1;
 import poc_billiards.stop_algebra_time.obj.FlatBoxDimAndDisplacement;
 
 public class FigureOutAlgebra1 {
@@ -92,7 +93,7 @@ public class FigureOutAlgebra1 {
 				}
 			}
 			
-			FlatBoxDimAndDisplacement.findSolution(comboToTry);
+			CheckIfSetOfBoxesHasCircuitSolution1.findSolution(comboToTry);
 			
 			combo = UtilityFunctions.UtilityFunctions.getNextCombination(combo);
 			
