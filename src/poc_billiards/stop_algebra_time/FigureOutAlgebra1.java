@@ -35,7 +35,7 @@ public class FigureOutAlgebra1 {
 				
 				if(UtilityFunctions.UtilityFunctions.getGCD(quotient, divs[k]) == 1) {
 					
-					// TODO: Solve for when gcd(length, width) = 1, and widen the stripe later.
+					//TODO: Solve for when gcd(length, width) = 1, and widen the stripe later.
 					// For the area 532 solution, the flat flat area is 540, and the gcd 1 area is just 60 (or 30 on one flat side)!
 					validEvenDims.add(divs[k]);
 				}

@@ -19,26 +19,24 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 			cur = listOfBoxes.get(index);
 		}
 		
-		//TODO: this code should be there, and it shouldn't matter,
-		// but it does!
-		
 		if(index == 0) {
-			//c0 = 0 (I believe that c0 could be anything. and the rest of the c values could adjust to it)
-			// TODO 
+			
+			// Set c0 = 0
+			// (I believe that c0 could be anything and the rest of the c values could adjust with it, so set it to 0.)
+			// I recently tested and confirmed that it's true for area 30!
+			// c0=0 gives 16 solutions, while c0=(0 to 29) gives 16 *30 = 480 solutions! (area 30 flat side covering 4 boxes)
+			
 			cur.setLocationOfEdgeOfStrip(0);
 			
 			findSolutionWhileBuildingCvalues(listOfBoxes, index + 1);
 			
 		} else if(index < listOfBoxes.size()) {
 		
-		//END TODO this code should be there
-		
-		//if(index <listOfBoxes.size()) {
 			int trailLength = cur.getStripLength();
 			
 			for(int i=0; i<trailLength; i++) {
+
 				cur.setLocationOfEdgeOfStrip(i);
-				//System.out.println("i = " + i);
 			
 				ArrayList <FlatBoxDimAndDisplacement> listOfBoxesSubset = new ArrayList <FlatBoxDimAndDisplacement>();
 				
@@ -66,8 +64,6 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 	}
 	
 	
-	
-
 	//TODO: return an object containing all the notch and tab info in the future...
 	
 	private static boolean isSolutionWithCValues(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, boolean verbose) {
@@ -79,17 +75,17 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 		
 		setNotchesOnCorners(listOfBoxes, topNotches, bottomNotches);
 
-		//System.out.println("Try 3: " + listOfBoxes.get(1).LocationOfEdgeOfStrip);
 		
 		int curCountNotches = countNotches(topNotches, bottomNotches);
 		int prevCountNotches = curCountNotches;
+
 		do {
+
 			prevCountNotches = curCountNotches;
 			
 			addTabsBasedOnNotches(listOfBoxes, topNotches, topTabs, bottomNotches, bottomTabs);
 			
 			addNotchesBasedOnTabs(listOfBoxes, topNotches, topTabs, bottomNotches, bottomTabs);
-			
 			
 			if(hasNotchAndTabSamePlace(topNotches, topTabs, bottomNotches, bottomTabs)) {
 				return false;
@@ -101,12 +97,15 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 		
 		
 		if(verbose) {
+			
 			System.out.println("-------------");
 			System.out.println("Start of solution:");
+			
 			for(int i=0; i<listOfBoxes.size(); i++) {
 				FlatBoxDimAndDisplacement cur = listOfBoxes.get(i);
 				System.out.println(cur.getDesc());
 			}
+			
 			System.out.println("Top Notches:");
 			printNotchOrTabList(topNotches, true);
 			System.out.println("Top Tabs:");
@@ -132,7 +131,7 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 			HashSet <Integer> bottomTabs
 		) {
 	
-		//Top of strip
+		// Top of strip
 		Object array[] = topNotches.toArray();
 		for(int i=0; i<array.length; i++) {
 			if(topTabs.contains(array[i])) {
@@ -141,7 +140,7 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 		}
 		
 
-		//Bottom of strip
+		// Bottom of strip
 		array = bottomNotches.toArray();
 		for(int i=0; i<array.length; i++) {
 			if(bottomTabs.contains(array[i])) {
@@ -152,7 +151,7 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 		return false;
 	}
 	
-	//if count stabilizes, we're good!
+	// If the count stabilizes after a whole iteration, we found a solution!  (we're good)
 	public static int countNotches(HashSet <Integer> topNotches, HashSet <Integer> bottomNotches) {
 		
 		return topNotches.size() + bottomNotches.size();
@@ -170,14 +169,19 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 			}
 		}
 		System.out.println(ret);
+		
+		// Printing modified numbers in an attempt to match the solution that the Silverstein bros gave.
+		// It has to be scaled up and the number on the top need to be increased
+		// because the 'polyominized' strip is thicker than the area 30 solution...
+
 		System.out.println("Alt:");
 		ret = "";
 		for(int i=0; i<array.length; i++) {
 			int numToUse = -1;
 			
 			if(isTop) {
-				//Top of strip has to have +12 add because if you want them to align vertically with bottom,
-				// it needs 12 units to catch up diagonally.
+				// Top of strip has to have a "+12 addition" because if you want them to align vertically with bottom,
+				// it needs 12 extra units along the stripe to catch up diagonally.
 				numToUse = 15 * Integer.parseInt((String)array[i].toString()) + 12;
 			} else {
 				numToUse = 15 * Integer.parseInt((String)array[i].toString());
@@ -194,9 +198,6 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 	}
 	
 	
-
-	
-	//Do a hashSet
 
 	public static void setNotchesOnCorners(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes, HashSet <Integer> topNotches, HashSet <Integer> bottomNotches) {
 		
@@ -244,6 +245,7 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 		
 		array = bottomTabs.toArray();
 		for(int i=0; i<array.length; i++) {
+			
 			int cur = (Integer)array[i];
 			for(int j=0; j<listOfBoxes.size(); j++) {
 				int matchingOnStrip = listOfBoxes.get(j).getIndexNeighbourBottomLeftTrail(cur);
@@ -251,7 +253,6 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 				bottomNotches.add(matchingOnStrip);
 			}
 		}
-		//Top strip
 				
 	}
 	
@@ -273,9 +274,8 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 
 				int matchingOnStrip = listOfBoxes.get(j).getIndexNeighbourTopLeftTrail(cur);
 
-				//TODO: make helper function for this check (1)
 				if(listOfBoxes.get(j).isIndexOnCorner(cur, false) ) {
-					//Skip the top left and bottom right corners!
+					// Skip the top left and bottom right corners!
 
 				} else {
 					topTabs.add(matchingOnStrip);
@@ -291,9 +291,8 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 
 				int matchingOnStrip = listOfBoxes.get(j).getIndexNeighbourBottomLeftTrail(cur);
 				
-				//TODO: make helper function for this check (2)
 				if(listOfBoxes.get(j).isIndexOnCorner(cur, true)  ) {
-					//Skip the bottom left and top right corners!
+					// Skip the bottom left and top right corners!
 					
 				} else {
 					bottomTabs.add(matchingOnStrip);

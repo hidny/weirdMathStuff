@@ -19,7 +19,7 @@ public class FlatBoxDimAndDisplacement {
 	}
 	
 	//TODO: make these private later 
-	//Location of edge of strip along the trail from bottom left.
+	// Location of edge of strip along the trail from bottom left.
 	
 	private int LocationOfEdgeOfStrip;
 
@@ -79,7 +79,7 @@ public class FlatBoxDimAndDisplacement {
 	
 
 	//    Go from input: x along the strip starting from top left
-	//    to output: y along to strip starting from bottom left
+	//        to output: y along to strip starting from bottom left
 	private int getTopLeftCornerIndex() {
 		return mod(getBottomLeftCornerIndex() + this.bottomLeftToTopLeft, this.getStripLength());
 	}
@@ -214,7 +214,7 @@ public class FlatBoxDimAndDisplacement {
 
 	public int getIndexNeighbourTopLeftTrail(int startIndex) {
 		
-		//Alt and equiv equation: mod(2 * topLeftIndex - startIndex , this.getStripLength());
+		// Alt and equiv equation: mod(2 * topLeftIndex - startIndex , this.getStripLength());
 		
 		int topLeftIndex = this.getTopLeftCornerIndex();
 		
@@ -229,7 +229,7 @@ public class FlatBoxDimAndDisplacement {
 		
 		// Alt and equiv equation: mod(2 * bottomLeftIndex - startIndex , this.getStripLength());
 		// It's similar to getIndexNeighbourTopLeftTrail, but I'm not going to bother
-		// moving 3 lines of code to make it DRY.
+		// moving 3 lines of code to make it non-redundant.
 
 		int bottomLeftIndex = this.getBottomLeftCornerIndex();
 		
