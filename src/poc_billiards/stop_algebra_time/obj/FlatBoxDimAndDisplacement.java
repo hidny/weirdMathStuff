@@ -74,7 +74,7 @@ public class FlatBoxDimAndDisplacement {
 	
 
 	private int getBottomLeftCornerIndex() {
-		return  mod(this.getStripLength() - this.LocationOfEdgeOfStrip, this.getStripLength());
+		return  mod( - this.LocationOfEdgeOfStrip, this.getStripLength());
 	}
 	
 
@@ -211,23 +211,31 @@ public class FlatBoxDimAndDisplacement {
 	}
 	
 
-	
+
 	public int getIndexNeighbourTopLeftTrail(int startIndex) {
+		
+		//Alt and equiv equation: mod(2 * topLeftIndex - startIndex , this.getStripLength());
 		
 		int topLeftIndex = this.getTopLeftCornerIndex();
 		
 		int distTopLeft = startIndex - topLeftIndex;
 		
-		return mod(topLeftIndex - distTopLeft , this.getStripLength());
+		return mod(topLeftIndex - distTopLeft, this.getStripLength());
 		
 	}
 	
 
 	public int getIndexNeighbourBottomLeftTrail(int startIndex) {
 		
+		// Alt and equiv equation: mod(2 * bottomLeftIndex - startIndex , this.getStripLength());
+		// It's similar to getIndexNeighbourTopLeftTrail, but I'm not going to bother
+		// moving 3 lines of code to make it DRY.
+
 		int bottomLeftIndex = this.getBottomLeftCornerIndex();
 		
-		return mod(0 - (startIndex - bottomLeftIndex) , this.getStripLength());
+		int distBottomLeft = startIndex - bottomLeftIndex;
+		
+		return mod(bottomLeftIndex - distBottomLeft, this.getStripLength());
 		
 	}
 	
@@ -245,8 +253,8 @@ public class FlatBoxDimAndDisplacement {
 	public boolean isIndexOnCorner(int indexFromBottomLeft, boolean isBottomIsStrip) {
 		
 		if(isBottomIsStrip) {
-		
 			return mod(indexFromBottomLeft - this.getBottomLeftCornerIndex(), getStripLength()/2) == 0;
+
 		} else {
 			return mod(indexFromBottomLeft - this.getTopLeftCornerIndex(), getStripLength()/2) == 0;
 		}

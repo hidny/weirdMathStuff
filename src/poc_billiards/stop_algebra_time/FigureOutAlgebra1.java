@@ -20,9 +20,7 @@ public class FigureOutAlgebra1 {
 			findSolutions(area);
 			
 		}
-		
-		
-		
+
 	}
 	
 	
@@ -50,7 +48,6 @@ public class FigureOutAlgebra1 {
 		}
 		
 	}
-	
 	
 	
 	public static void findSolutionsGivenDims(int area, ArrayList<Long> validEvenDims) {
@@ -103,6 +100,5 @@ public class FigureOutAlgebra1 {
 		System.out.println("Debug: number of combinations: " + debug);
 		
 	}
-	
 	
 }
