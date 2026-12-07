@@ -157,9 +157,13 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 		return topNotches.size() + bottomNotches.size();
 	}
 	
+	
 
 	public static void printNotchOrTabList(HashSet <Integer> notchOrTab, boolean isTop) {
 		Object array[] = notchOrTab.toArray();
+		
+		sortArray(array);
+		
 		String ret = "";
 		for(int i=0; i<array.length; i++) {
 			if(i < array.length - 1) {
@@ -300,6 +304,32 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 			}
 		}
 		
+	}
+	
+	//TODO: make put this in a util function or something...
+	public static void sortArray(Object array[]) {
+		
+		for(int i=0; i<array.length; i++) {
+			
+			int curSwap = i;
+			int bestVal = (Integer)array[i];
+			
+			for(int j=i+1; j<array.length; j++) {
+
+				int curVal = (Integer)array[j];
+				
+				if(curVal < bestVal) {
+					bestVal = curVal;
+					curSwap = j;
+					
+				}
+				
+			}
+			
+			Object tmp = array[i];
+			array[i] = array[curSwap];
+			array[curSwap] = tmp;
+		}
 	}
 	
 }
