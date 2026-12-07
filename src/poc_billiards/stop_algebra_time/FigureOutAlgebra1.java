@@ -11,7 +11,6 @@ public class FigureOutAlgebra1 {
 	
 	public static void main(String args[]) {
 		
-	
 		System.out.println("Start");
 		
 		// The area 30 flat rectangle will translate into the area 540 (30 * 3^2 * 2) solution provided by Silverstein bros.
@@ -35,8 +34,9 @@ public class FigureOutAlgebra1 {
 			if(divs[k] % 2 == 0 && quotient % 2 == 1) {
 				
 				if(UtilityFunctions.UtilityFunctions.getGCD(quotient, divs[k]) == 1) {
-					//TODO: Solve for when gcd(length, width) = 1, and widen the strip latter.
-					// For the area 532 solution, the flat flat area is 540, and the gcd 1 area is just 90!
+					
+					// TODO: Solve for when gcd(length, width) = 1, and widen the stripe later.
+					// For the area 532 solution, the flat flat area is 540, and the gcd 1 area is just 60 (or 30 on one flat side)!
 					validEvenDims.add(divs[k]);
 				}
 			}
@@ -51,8 +51,6 @@ public class FigureOutAlgebra1 {
 	
 	
 	public static void findSolutionsGivenDims(int area, ArrayList<Long> validEvenDims) {
-		
-		System.out.println("TODO: michael");
 		
 		if(validEvenDims.size() < NUM_BOX_TARGET) {
 			return;
@@ -79,7 +77,8 @@ public class FigureOutAlgebra1 {
 			combo[i] = true;
 		}
 		
-		int debug = 0;
+		int debugCountCombo = 0;
+		
 		while(combo != null) {
 			
 			ArrayList<FlatBoxDimAndDisplacement> comboToTry = new ArrayList<FlatBoxDimAndDisplacement>();
@@ -94,10 +93,11 @@ public class FigureOutAlgebra1 {
 			
 			combo = UtilityFunctions.UtilityFunctions.getNextCombination(combo);
 			
-			debug++;
+			debugCountCombo++;
 		}
 		
-		System.out.println("Debug: number of combinations: " + debug);
+		System.out.println("Debug: number of combinations checked for finding nets covering " + NUM_BOX_TARGET
+				+ " boxes of area " + area + ": " + debugCountCombo);
 		
 	}
 	
