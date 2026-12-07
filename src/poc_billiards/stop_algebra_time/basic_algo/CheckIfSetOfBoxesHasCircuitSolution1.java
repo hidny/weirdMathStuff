@@ -7,12 +7,6 @@ import poc_billiards.stop_algebra_time.obj.FlatBoxDimAndDisplacement;
 
 public class CheckIfSetOfBoxesHasCircuitSolution1 {
 
-	public static void main(String[] args) {
-		// TODO Auto-generated method stub
-
-	}
-
-
 	public static void findSolution(ArrayList <FlatBoxDimAndDisplacement> listOfBoxes) {
 		
 		findSolutionWhileBuildingCvalues(listOfBoxes, 0);
@@ -28,7 +22,7 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 		//TODO: this code should be there, and it shouldn't matter,
 		// but it does!
 		
-		/*if(index == 0) {
+		if(index == 0) {
 			//c0 = 0 (I believe that c0 could be anything. and the rest of the c values could adjust to it)
 			// TODO 
 			cur.setLocationOfEdgeOfStrip(0);
@@ -36,10 +30,10 @@ public class CheckIfSetOfBoxesHasCircuitSolution1 {
 			findSolutionWhileBuildingCvalues(listOfBoxes, index + 1);
 			
 		} else if(index < listOfBoxes.size()) {
-		 */
+		
 		//END TODO this code should be there
 		
-		if(index <listOfBoxes.size()) {
+		//if(index <listOfBoxes.size()) {
 			int trailLength = cur.getStripLength();
 			
 			for(int i=0; i<trailLength; i++) {
